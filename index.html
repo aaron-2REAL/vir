@@ -24,8 +24,14 @@
     color:#fff;
     flex-shrink:0;
   }
-  .topbar .logo { display:flex; gap:2px; margin-right:14px; }
-  .topbar .logo span { width:11px; height:11px; display:inline-block; }
+  .topbar .logo {
+    display:grid;
+    grid-template-columns:11px 11px;
+    grid-template-rows:11px 11px;
+    gap:2px;
+    margin-right:14px;
+  }
+  .topbar .logo span { display:block; }
   .topbar .logo .a{background:#f25022}
   .topbar .logo .b{background:#7fba00}
   .topbar .logo .c{background:#00a4ef}
@@ -39,11 +45,11 @@
     flex:1;
     display:flex; flex-direction:column;
     align-items:center;
-    padding:48px 20px 20px;
+    padding:36px 20px 20px;
     overflow:auto;
   }
   .card {
-    width:100%; max-width:720px;
+    width:100%; max-width:860px;
     background:#fff;
     border-radius:8px;
     box-shadow:0 2px 14px rgba(0,0,0,.12);
@@ -55,7 +61,7 @@
   .card-head {
     background:#d13438;
     color:#fff;
-    padding:26px 32px;
+    padding:24px 32px;
     display:flex; align-items:center; gap:18px;
   }
   .shield {
@@ -65,7 +71,7 @@
   }
   .shield svg { width:46px; height:46px; }
   .card-head h1 {
-    font-size:22px;
+    font-size:21px;
     font-weight:600;
     line-height:1.25;
   }
@@ -75,12 +81,12 @@
     margin-top:3px;
   }
 
-  .card-body { padding:28px 32px 30px; }
+  .card-body { padding:24px 32px 22px; }
 
   .scan-status {
     display:flex; align-items:center; gap:12px;
     font-size:13.5px; color:#444;
-    margin-bottom:18px;
+    margin-bottom:16px;
   }
   .spin {
     width:18px; height:18px;
@@ -103,41 +109,60 @@
     background:#e6e6e6;
     border-radius:4px;
     overflow:hidden;
-    margin:14px 0 26px;
+    margin:14px 0 20px;
   }
   .progress-bar {
     height:100%;
     width:0%;
     background:linear-gradient(90deg,#d13438,#e85b5f);
-    transition:width 2.4s ease-out;
+    transition:width .5s ease-out;
   }
 
-  .threat-list { border-top:1px solid #ececec; }
+  .list-scroll {
+    max-height:46vh;
+    overflow-y:auto;
+    border-top:1px solid #ececec;
+    padding-right:4px;
+  }
+  .list-scroll::-webkit-scrollbar { width:9px; }
+  .list-scroll::-webkit-scrollbar-thumb { background:#cfcfcf; border-radius:5px; }
+  .list-scroll::-webkit-scrollbar-track { background:#f5f5f5; }
+
   .threat {
     display:flex; align-items:center; gap:14px;
-    padding:14px 4px;
+    padding:11px 4px;
     border-bottom:1px solid #f0f0f0;
-    font-size:14px;
-    animation:fadeIn .4s ease both;
+    font-size:13.5px;
+    animation:fadeIn .35s ease both;
   }
   .threat .dot {
     width:10px; height:10px; border-radius:50%;
     background:#d13438; flex-shrink:0;
   }
-  .threat .name { flex:1; }
-  .threat .name small { display:block; color:#777; font-size:12px; margin-top:2px; }
+  .threat .name { flex:1; min-width:0; }
+  .threat .name .t-name {
+    font-weight:600;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .threat .name small {
+    display:block; color:#777; font-size:11.5px; margin-top:2px;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
   .threat .tag {
-    font-size:11px;
+    font-size:10.5px;
     padding:3px 9px;
     border-radius:11px;
     background:#fdeaea;
     color:#c3262b;
-    font-weight:600;
+    font-weight:700;
     letter-spacing:.3px;
+    flex-shrink:0;
   }
+  .threat .tag.mid { background:#fff2dc; color:#a86a00; }
+  .threat .tag.low { background:#e8f3ea; color:#2e7d32; }
 
   .card-foot {
-    padding:18px 32px 26px;
+    padding:16px 32px 22px;
     display:flex; justify-content:flex-end; gap:12px;
   }
   .btn {
@@ -154,16 +179,17 @@
   .btn-secondary:hover { background:#e3e9ee; }
 
   .footer-note {
-    margin-top:22px;
+    margin-top:18px;
     font-size:11.5px;
     color:#8a8a8a;
     text-align:center;
   }
 
   @media(max-width:560px){
-    .card-head{padding:20px}
-    .card-body{padding:20px}
-    .card-head h1{font-size:17px}
+    .card-head{padding:18px}
+    .card-body{padding:18px}
+    .card-head h1{font-size:16px}
+    .card-foot{padding:14px 18px 18px}
   }
 </style>
 </head>
@@ -172,7 +198,8 @@
   <!-- Top Bar -->
   <div class="topbar">
     <div class="logo">
-      <span class="a"></span><span class="b"></span><span class="c"></span><span class="d"></span>
+      <span class="a"></span><span class="b"></span>
+      <span class="c"></span><span class="d"></span>
     </div>
     <div class="title">Microsoft Defender Security Center</div>
     <div class="spacer"></div>
@@ -200,14 +227,14 @@
 
         <div class="scan-status">
           <div class="spin"></div>
-          <span id="scanText">Überprüfung läuft … Abschnitt 3 von 4</span>
+          <span id="scanText">Überprüfung läuft … Abschnitt 2 von 5</span>
         </div>
 
         <div class="threat-count">Gefundene Elemente: <b id="count">0</b></div>
 
         <div class="progress-wrap"><div class="progress-bar" id="bar"></div></div>
 
-        <div class="threat-list" id="list"></div>
+        <div class="list-scroll"><div id="list"></div></div>
 
       </div>
 
@@ -218,11 +245,11 @@
 
     </div>
 
-    <div class="footer-note">© Microsoft Corporation · Defender Antivirus · Definitionsversion 1.409.2981.0</div>
+    <div class="footer-note">© Microsoft Corporation · Defender Antivirus · Definitionsversion 1.409.3015.0</div>
   </div>
 
 <script>
-  /* ---- Vollbild beim ersten Klick (Browser erlauben Auto-Fullscreen nicht ohne Geste) ---- */
+  /* ---- Vollbild beim ersten Klick ---- */
   function goFullscreen() {
     const el = document.documentElement;
     if (el.requestFullscreen) el.requestFullscreen().catch(()=>{});
@@ -232,16 +259,29 @@
     goFullscreen();
     document.removeEventListener('click', once);
   }, { once:true });
-  // Tastatur F11 funktioniert ohnehin nativ im Browser.
 
-  /* ---- Threat-Daten ---- */
+  /* ---- Threat-Daten (realistische Defender-Namen) ---- */
   const threats = [
-    { name:'Trojan:Win32/Wacatac.B!ml', info:'C:\\ProgramData\\Microsoft\\svchost.exe', tag:'SCHWERWIEGEND' },
-    { name:'Adware:Win32/CoinMiner', info:'C:\\Users\\Public\\Temp\\winlog.exe', tag:'MITTEL' },
-    { name:'PUA:Win32/Bundler', info:'C:\\Program Files (x86)\\Common Files\\update.dll', tag:'GERING' },
-    { name:'Backdoor:Win32/Bladabindi', info:'C:\\Windows\\Temp\\mshost32.exe', tag:'SCHWERWIEGEND' },
-    { name:'Ransom:Win32/StopCrypt', info:'C:\\Users\\Public\\Documents\\setup.tmp', tag:'SCHWERWIEGEND' },
-    { name:'Worm:Win32/Autorun.A', info:'D:\\autorun.inf', tag:'MITTEL' }
+    { name:'Trojan:Win32/Wacatac.B!ml',            info:'C:\\ProgramData\\Microsoft\\svchost.exe',                 tag:'SCHWER', cls:'' },
+    { name:'Backdoor:Win32/Bladabindi!ml',          info:'C:\\Windows\\Temp\\mshost32.exe',                         tag:'SCHWER', cls:'' },
+    { name:'Ransom:Win32/StopCrypt.MAK!MTB',        info:'C:\\Users\\Public\\Documents\\setup.tmp',                  tag:'SCHWER', cls:'' },
+    { name:'Trojan:Win32/Emotet.CTZ',               info:'C:\\Users\\<user>\\AppData\\Local\\Temp\\wupd.exe',       tag:'SCHWER', cls:'' },
+    { name:'Worm:Win32/Autorun.AF',                 info:'D:\\autorun.inf',                                         tag:'MITTEL', cls:'mid' },
+    { name:'Adware:Win32/CoinMiner!rfn',            info:'C:\\Users\\Public\\Temp\\winlog.exe',                     tag:'MITTEL', cls:'mid' },
+    { name:'PUA:Win32/Bundler.f!cl',                info:'C:\\Program Files (x86)\\Common Files\\update.dll',        tag:'GERING', cls:'low' },
+    { name:'Trojan:Win32/Zlob!rfn',                 info:'C:\\Windows\\System32\\drivers\\etc\\hosts.bak',           tag:'SCHWER', cls:'' },
+    { name:'Virus:Win32/Expiro.BA',                 info:'C:\\Users\\Public\\Music\\copy.exe',                       tag:'SCHWER', cls:'' },
+    { name:'HackTool:Win32/Keygen',                 info:'C:\\Users\\<user>\\Downloads\\patch.exe',                 tag:'GERING', cls:'low' },
+    { name:'Trojan:Script/Sabsik.FL.A!ml',          info:'C:\\Users\\<user>\\AppData\\Roaming\\system.js',          tag:'MITTEL', cls:'mid' },
+    { name:'Trojan:Win32/AgentTesla!ml',            info:'C:\\Windows\\Tasks\\Microsoft\\driver.exe',                tag:'SCHWER', cls:'' },
+    { name:'Behavior:Win32/Persistence.A!ml',       info:'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run',  tag:'MITTEL', cls:'mid' },
+    { name:'TrojanDownloader:Win32/Dofoil',         info:'C:\\Users\\<user>\\AppData\\Local\\Temp\\upd1.bin',       tag:'MITTEL', cls:'mid' },
+    { name:'Spyware:Win32/Ardamax',                 info:'C:\\ProgramData\\Logs\\keylog.dat',                        tag:'SCHWER', cls:'' },
+    { name:'Ransom:Win32/LockBit.G!ml',             info:'C:\\Users\\Public\\Downloads\\invoice.scr',               tag:'SCHWER', cls:'' },
+    { name:'Trojan:Win32/Qakbot.NGZ',               info:'C:\\Windows\\SysWOW64\\rundll64.dll',                     tag:'SCHWER', cls:'' },
+    { name:'PUA:Win32/InstallCore',                 info:'C:\\Users\\<user>\\Downloads\\setup_installer.exe',       tag:'GERING', cls:'low' },
+    { name:'Worm:Win32/UsbCrypt',                   info:'E:\\RECYCLER\\S-1-5-21\\desktop.ini',                     tag:'MITTEL', cls:'mid' },
+    { name:'Trojan:Win32/GandCrab.R',               info:'C:\\Users\\Public\\AppData\\tmp\\ghost.exe',              tag:'SCHWER', cls:'' }
   ];
 
   const list = document.getElementById('list');
@@ -252,7 +292,7 @@
   let i = 0;
   function addThreat() {
     if (i >= threats.length) {
-      scanText.textContent = 'Überprüfung abgeschlossen · 6 Elemente gefunden';
+      scanText.textContent = 'Überprüfung abgeschlossen · ' + threats.length + ' Elemente gefunden';
       bar.style.width = '100%';
       return;
     }
@@ -261,17 +301,17 @@
     row.className = 'threat';
     row.innerHTML =
       '<div class="dot"></div>' +
-      '<div class="name">' + t.name + '<small>' + t.info + '</small></div>' +
-      '<div class="tag">' + t.tag + '</div>';
+      '<div class="name"><div class="t-name">' + t.name + '</div><small>' + t.info + '</small></div>' +
+      '<div class="tag ' + t.cls + '">' + t.tag + '</div>';
     list.appendChild(row);
+    list.parentElement.scrollTop = list.parentElement.scrollHeight;
     i++;
     countEl.textContent = i;
     bar.style.width = Math.round((i / threats.length) * 100) + '%';
-    setTimeout(addThreat, 900);
+    setTimeout(addThreat, 420);
   }
 
-  // Start nach kurzem Delay
-  setTimeout(addThreat, 1200);
+  setTimeout(addThreat, 1000);
 </script>
 </body>
 </html>
