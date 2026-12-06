@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Microsoft Defender – Bedrohungsalarm</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:"Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,Helvetica,Arial,sans-serif; }
+  html,body { height:100%; }
+  body {
+    background:#f3f3f3;
+    display:flex; flex-direction:column;
+    color:#1b1b1b;
+    overflow:hidden;
+    user-select:none;
+  }
+
+  /* ---------- Top Bar ---------- */
+  .topbar {
+    height:48px;
+    background:#0078d4;
+    display:flex; align-items:center;
+    padding:0 20px;
+    color:#fff;
+    flex-shrink:0;
+  }
+  .topbar .logo { display:flex; gap:2px; margin-right:14px; }
+  .topbar .logo span { width:11px; height:11px; display:inline-block; }
+  .topbar .logo .a{background:#f25022}
+  .topbar .logo .b{background:#7fba00}
+  .topbar .logo .c{background:#00a4ef}
+  .topbar .logo .d{background:#ffb900}
+  .topbar .title { font-size:14px; font-weight:600; letter-spacing:.2px; }
+  .topbar .spacer { flex:1; }
+  .topbar .winbtns { display:flex; gap:18px; font-size:15px; opacity:.9; }
+
+  /* ---------- Main ---------- */
+  .main {
+    flex:1;
+    display:flex; flex-direction:column;
+    align-items:center;
+    padding:48px 20px 20px;
+    overflow:auto;
+  }
+  .card {
+    width:100%; max-width:720px;
+    background:#fff;
+    border-radius:8px;
+    box-shadow:0 2px 14px rgba(0,0,0,.12);
+    overflow:hidden;
+    animation:fadeIn .5s ease;
+  }
+  @keyframes fadeIn { from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);} }
+
+  .card-head {
+    background:#d13438;
+    color:#fff;
+    padding:26px 32px;
+    display:flex; align-items:center; gap:18px;
+  }
+  .shield {
+    width:46px; height:46px;
+    flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .shield svg { width:46px; height:46px; }
+  .card-head h1 {
+    font-size:22px;
+    font-weight:600;
+    line-height:1.25;
+  }
+  .card-head p {
+    font-size:13px;
+    opacity:.92;
+    margin-top:3px;
+  }
+
+  .card-body { padding:28px 32px 30px; }
+
+  .scan-status {
+    display:flex; align-items:center; gap:12px;
+    font-size:13.5px; color:#444;
+    margin-bottom:18px;
+  }
+  .spin {
+    width:18px; height:18px;
+    border:2.5px solid #d7d7d7;
+    border-top-color:#0078d4;
+    border-radius:50%;
+    animation:spin .9s linear infinite;
+  }
+  @keyframes spin { to{ transform:rotate(360deg);} }
+
+  .threat-count {
+    font-size:15px;
+    margin-bottom:6px;
+    font-weight:600;
+  }
+  .threat-count b { color:#d13438; font-size:26px; vertical-align:-2px; }
+
+  .progress-wrap {
+    height:8px;
+    background:#e6e6e6;
+    border-radius:4px;
+    overflow:hidden;
+    margin:14px 0 26px;
+  }
+  .progress-bar {
+    height:100%;
+    width:0%;
+    background:linear-gradient(90deg,#d13438,#e85b5f);
+    transition:width 2.4s ease-out;
+  }
+
+  .threat-list { border-top:1px solid #ececec; }
+  .threat {
+    display:flex; align-items:center; gap:14px;
+    padding:14px 4px;
+    border-bottom:1px solid #f0f0f0;
+    font-size:14px;
+    animation:fadeIn .4s ease both;
+  }
+  .threat .dot {
+    width:10px; height:10px; border-radius:50%;
+    background:#d13438; flex-shrink:0;
+  }
+  .threat .name { flex:1; }
+  .threat .name small { display:block; color:#777; font-size:12px; margin-top:2px; }
+  .threat .tag {
+    font-size:11px;
+    padding:3px 9px;
+    border-radius:11px;
+    background:#fdeaea;
+    color:#c3262b;
+    font-weight:600;
+    letter-spacing:.3px;
+  }
+
+  .card-foot {
+    padding:18px 32px 26px;
+    display:flex; justify-content:flex-end; gap:12px;
+  }
+  .btn {
+    border:none; cursor:pointer;
+    font-size:14px; font-weight:600;
+    padding:10px 26px;
+    border-radius:4px;
+    transition:.15s;
+    font-family:inherit;
+  }
+  .btn-primary { background:#0078d4; color:#fff; }
+  .btn-primary:hover { background:#0069bb; }
+  .btn-secondary { background:#eef2f5; color:#333; }
+  .btn-secondary:hover { background:#e3e9ee; }
+
+  .footer-note {
+    margin-top:22px;
+    font-size:11.5px;
+    color:#8a8a8a;
+    text-align:center;
+  }
+
+  @media(max-width:560px){
+    .card-head{padding:20px}
+    .card-body{padding:20px}
+    .card-head h1{font-size:17px}
+  }
+</style>
+</head>
+<body>
+
+  <!-- Top Bar -->
+  <div class="topbar">
+    <div class="logo">
+      <span class="a"></span><span class="b"></span><span class="c"></span><span class="d"></span>
+    </div>
+    <div class="title">Microsoft Defender Security Center</div>
+    <div class="spacer"></div>
+    <div class="winbtns">— ▢ ✕</div>
+  </div>
+
+  <!-- Main -->
+  <div class="main">
+    <div class="card">
+
+      <div class="card-head">
+        <div class="shield">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6">
+            <path d="M12 2.2 3.8 5.3v5.8c0 5 3.5 9.6 8.2 10.7 4.7-1.1 8.2-5.7 8.2-10.7V5.3L12 2.2Z" fill="rgba(255,255,255,.18)"/>
+            <path d="M9 12l2.2 2.3L15.4 10" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Bedrohungen auf diesem Gerät gefunden</h1>
+          <p>Microsoft Defender hat bei der Echtzeitüberprüfung mehrere Risiken ermittelt.</p>
+        </div>
+      </div>
+
+      <div class="card-body">
+
+        <div class="scan-status">
+          <div class="spin"></div>
+          <span id="scanText">Überprüfung läuft … Abschnitt 3 von 4</span>
+        </div>
+
+        <div class="threat-count">Gefundene Elemente: <b id="count">0</b></div>
+
+        <div class="progress-wrap"><div class="progress-bar" id="bar"></div></div>
+
+        <div class="threat-list" id="list"></div>
+
+      </div>
+
+      <div class="card-foot">
+        <button class="btn btn-secondary" onclick="alert('Die Bereinigung wird gestartet …')">Später</button>
+        <button class="btn btn-primary" onclick="alert('Die empfohlenen Aktionen werden ausgeführt …')">Empfohlene Aktion ausführen</button>
+      </div>
+
+    </div>
+
+    <div class="footer-note">© Microsoft Corporation · Defender Antivirus · Definitionsversion 1.409.2981.0</div>
+  </div>
+
+<script>
+  /* ---- Vollbild beim ersten Klick (Browser erlauben Auto-Fullscreen nicht ohne Geste) ---- */
+  function goFullscreen() {
+    const el = document.documentElement;
+    if (el.requestFullscreen) el.requestFullscreen().catch(()=>{});
+    else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+  }
+  document.addEventListener('click', function once() {
+    goFullscreen();
+    document.removeEventListener('click', once);
+  }, { once:true });
+  // Tastatur F11 funktioniert ohnehin nativ im Browser.
+
+  /* ---- Threat-Daten ---- */
+  const threats = [
+    { name:'Trojan:Win32/Wacatac.B!ml', info:'C:\\ProgramData\\Microsoft\\svchost.exe', tag:'SCHWERWIEGEND' },
+    { name:'Adware:Win32/CoinMiner', info:'C:\\Users\\Public\\Temp\\winlog.exe', tag:'MITTEL' },
+    { name:'PUA:Win32/Bundler', info:'C:\\Program Files (x86)\\Common Files\\update.dll', tag:'GERING' },
+    { name:'Backdoor:Win32/Bladabindi', info:'C:\\Windows\\Temp\\mshost32.exe', tag:'SCHWERWIEGEND' },
+    { name:'Ransom:Win32/StopCrypt', info:'C:\\Users\\Public\\Documents\\setup.tmp', tag:'SCHWERWIEGEND' },
+    { name:'Worm:Win32/Autorun.A', info:'D:\\autorun.inf', tag:'MITTEL' }
+  ];
+
+  const list = document.getElementById('list');
+  const countEl = document.getElementById('count');
+  const bar = document.getElementById('bar');
+  const scanText = document.getElementById('scanText');
+
+  let i = 0;
+  function addThreat() {
+    if (i >= threats.length) {
+      scanText.textContent = 'Überprüfung abgeschlossen · 6 Elemente gefunden';
+      bar.style.width = '100%';
+      return;
+    }
+    const t = threats[i];
+    const row = document.createElement('div');
+    row.className = 'threat';
+    row.innerHTML =
+      '<div class="dot"></div>' +
+      '<div class="name">' + t.name + '<small>' + t.info + '</small></div>' +
+      '<div class="tag">' + t.tag + '</div>';
+    list.appendChild(row);
+    i++;
+    countEl.textContent = i;
+    bar.style.width = Math.round((i / threats.length) * 100) + '%';
+    setTimeout(addThreat, 900);
+  }
+
+  // Start nach kurzem Delay
+  setTimeout(addThreat, 1200);
+</script>
+</body>
+</html>
